@@ -17,7 +17,7 @@ dependencies = [
     "pyopenms>=3.6,<4",
     "pyfaidx>=0.9,<1",
     "numpy>=2,<3",
-    "filelock>=3.16,<4",
+    "filelock>=3.16,<5",
 ]
 
 [project.urls]
