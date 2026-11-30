@@ -11,7 +11,7 @@ interface Directory {
 }
 
 interface Props {
-  kind: "mzml" | "idxml" | "json" | "directory";
+  kind: "mzml" | "idxml" | "fasta" | "json" | "directory";
   opened: boolean;
   multiple?: boolean;
   initialDirectory?: string;

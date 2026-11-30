@@ -53,10 +53,22 @@ Initial release.
   with per-column text, multi-select, numeric-range, score-type, and link-status
   filters. Includes server-side sorting and filtering across the complete result
   set, pagination, and selectable page sizes.
+- Compact `scan=NNN` labels in the PSM table, with full native IDs on hover
+  and preserved for filtering and sorting.
+- Always-visible PSM table scrollbars when content overflows, including
+  horizontal scrolling beside the protein coverage panel.
 - Precursor m/z values in the PSM table, with full-precision sorting and range
   filtering, displayed source information, and explicit missing values.
 - Compact protein accession displays with representative labels, member counts,
   full memberships, copy actions, and searches across hidden protein members.
+- Project protein database FASTA inputs with cached pyfaidx indexes, reusable
+  sequence readers, metadata-only SQLite storage, incremental database refreshes,
+  and byte-based indexing and validation progress with batched entry counts.
+- Protein sequence coverage beside the PSM table, with a resizable layout,
+  shared-protein tabs or search, representative selection, sample/layer coverage,
+  an interactive SVG coverage overview, grouped sequence text, selected-peptide
+  highlights, validated mapping positions, explicit ambiguity, and preferred coverage
+  returned together with protein choices in one request.
 - Optional protein grouping idXML inputs with ProteinGroups or
   IndistinguishableProteins selection, sample/layer scopes, multiple named views,
   original-order representatives, and explicit ambiguous or missing assignments.

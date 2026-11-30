@@ -59,6 +59,7 @@ class ProjectInput(BaseModel):
     samples: list[SampleInput] = Field(default_factory=list)
 
     protein_groupings: list[ProteinGroupingInput] = Field(default_factory=list)
+    protein_fasta: str | None = None
 
     @model_validator(mode="after")
     def validate_ids(self) -> ProjectInput:
@@ -117,6 +118,8 @@ class ProjectInput(BaseModel):
                 layer.path = str((directory / Path(layer.path).expanduser()).resolve())
         for grouping in self.protein_groupings:
             grouping.path = str((directory / Path(grouping.path).expanduser()).resolve())
+        if self.protein_fasta:
+            self.protein_fasta = str((directory / Path(self.protein_fasta).expanduser()).resolve())
         issues = self.file_issues()
         if validate_files and issues:
             raise ValueError(issues[0]["message"])
@@ -125,6 +128,15 @@ class ProjectInput(BaseModel):
     def file_issues(self) -> list[dict[str, str]]:
         """List missing sources with the sample or acquisition needed to edit them."""
         issues = []
+        if self.protein_fasta and not Path(self.protein_fasta).expanduser().is_file():
+            issues.append(
+                {
+                    "kind": "project",
+                    "id": "project",
+                    "field": "protein_fasta",
+                    "message": f"File does not exist: {self.protein_fasta}",
+                }
+            )
         for acquisition in self.acquisitions:
             if not Path(acquisition.mzml).expanduser().is_file():
                 issues.append(

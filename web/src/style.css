@@ -453,3 +453,277 @@ footer span {
   color: #9b5100;
   cursor: help;
 }
+
+/* Peptide evidence and protein context resize independently of the plots above. */
+.evidence-workspace {
+  display: grid;
+  align-items: start;
+  margin: 20px 28px;
+}
+.psm-browser {
+  min-width: 0;
+}
+.evidence-workspace .results {
+  margin: 0;
+  min-width: 0;
+}
+.evidence-workspace .psm-datatable table {
+  min-width: 1050px;
+}
+.evidence-divider {
+  align-self: stretch;
+  cursor: col-resize;
+  touch-action: none;
+  border-radius: 4px;
+  background: linear-gradient(to right, transparent 4px, #dce5eb 4px, #dce5eb 6px, transparent 6px);
+}
+.evidence-divider:hover,
+.evidence-divider:focus-visible {
+  background: #c5e4dc;
+}
+.protein-coverage {
+  min-width: 0;
+  max-height: 680px;
+  overflow: auto;
+}
+.protein-coverage .panel-title {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+.protein-coverage .mantine-Tabs-list {
+  flex-wrap: wrap;
+}
+.protein-chooser {
+  margin: 14px 18px;
+}
+/* Protein identity, SVG overview, and sequence share one restrained visual palette. */
+.protein-coverage {
+  --coverage-color: #00876e;
+  --coverage-soft: #d9eee8;
+  --peptide-color: #efa52e;
+  --peptide-soft: #ffe0a6;
+  color: #000;
+}
+.coverage-content {
+  padding: 18px;
+}
+.coverage-identity {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 18px;
+}
+.coverage-identity > div:first-child {
+  min-width: 0;
+}
+.coverage-identity strong {
+  display: block;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.coverage-identity p {
+  margin: 4px 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.coverage-length,
+.coverage-scope {
+  font-size: 12px;
+}
+.coverage-summary .coverage-scope {
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+.coverage-metric {
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.coverage-metric strong {
+  font-size: 27px;
+  line-height: 1.15;
+}
+.coverage-metric span {
+  font-size: 12px;
+}
+.coverage-overview {
+  margin-top: 22px;
+}
+.coverage-content h3,
+.coverage-section-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.coverage-map {
+  display: block;
+  width: 100%;
+  height: 82px;
+  color: #000;
+  overflow: visible;
+  cursor: crosshair;
+}
+.coverage-map text {
+  fill: #000;
+  font-family: inherit;
+  font-size: 12px;
+}
+.coverage-map-track {
+  fill: #edf2f5;
+}
+.coverage-map-segment {
+  fill: var(--coverage-color);
+}
+.coverage-map-segment.is-selected,
+.coverage-map-peptide-marker {
+  fill: var(--peptide-color);
+}
+.coverage-map-peptide-marker,
+.coverage-map-position {
+  pointer-events: none;
+}
+.coverage-map-position {
+  stroke: #000;
+  stroke-width: 1;
+}
+.coverage-map:focus-visible {
+  outline: 2px solid var(--coverage-color);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.coverage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  font-size: 12px;
+}
+.coverage-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.coverage-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--coverage-color);
+}
+.coverage-swatch.is-selected {
+  background: var(--peptide-color);
+}
+.coverage-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 0;
+  border-top: 1px solid #edf1f5;
+  border-bottom: 1px solid #edf1f5;
+}
+.coverage-selection > div {
+  min-width: 0;
+}
+.coverage-selection code {
+  display: block;
+  margin: 4px 0;
+  background: none;
+  font-size: 13px;
+  color: #000;
+  overflow-wrap: anywhere;
+}
+.coverage-placement {
+  display: block;
+  font-size: 12px;
+}
+.coverage-notes {
+  margin-top: 14px;
+  font-size: 12px;
+}
+.coverage-notes summary {
+  cursor: pointer;
+}
+.coverage-notes summary span {
+  display: inline-block;
+  margin: 4px 0 4px 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #edf2f5;
+}
+.coverage-notes p {
+  margin: 8px 0;
+}
+.coverage-sequence-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin: 18px 0 12px;
+}
+.coverage-sequence-heading span {
+  font-size: 12px;
+}
+.protein-sequence {
+  min-width: 0;
+}
+.protein-sequence-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+}
+.protein-sequence-row[data-focused="true"] {
+  background: #f3f6f9;
+  border-radius: 3px;
+  box-shadow: inset 2px 0 #000;
+}
+.protein-sequence-row code {
+  display: flex;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  color: #000;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: nowrap;
+}
+.residue-group {
+  display: inline-flex;
+}
+.residue-number {
+  flex: 0 0 30px;
+  text-align: right;
+  color: #000;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+.residue-covered {
+  background: var(--coverage-soft);
+  color: #000;
+}
+.residue-selected {
+  background: var(--peptide-soft);
+  box-shadow: inset 0 -2px var(--peptide-color);
+  color: #000;
+}
+.residue-ambiguous {
+  border-bottom: 2px dashed #784800;
+}
+.protein-database-field {
+  padding: 16px 18px 24px;
+}
+@media (max-width: 1100px) {
+  .evidence-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px;
+  }
+  .evidence-divider {
+    display: none;
+  }
+}

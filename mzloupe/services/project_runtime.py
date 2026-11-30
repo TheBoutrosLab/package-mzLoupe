@@ -7,6 +7,7 @@ from threading import Lock
 from typing import Any
 
 from mzloupe.models import ProjectInput
+from mzloupe.services.protein_coverage import ProteinCoverageSession
 from mzloupe.services.preparation import ProjectPreparer
 from mzloupe.services.project_cache import ProjectCache
 from mzloupe.services.project_operations import ProjectOperations
@@ -20,7 +21,7 @@ from mzloupe.storage.registry import ProjectRegistry
 class ProjectRuntime:
     """Keep saved projects independent of cache validity and active browser sessions."""
 
-    cache_version = 7
+    cache_version = 9
 
     def __init__(self, cache: str | Path, registry: str | Path | None = None) -> None:
         """Create the registry and one preparation worker without reading source files."""
@@ -35,6 +36,7 @@ class ProjectRuntime:
         self.search_lock = Lock()
         self.search: PsmSearch | None = None
         self.signal: SignalService | None = None
+        self.proteins = ProteinCoverageSession()
         self.active: tuple[ProjectInput, ProjectCatalog, Path] | None = None
         self.token: str | None = None
         self.caches: dict[str, ProjectCache] = {}
@@ -177,6 +179,7 @@ class ProjectRuntime:
     ) -> None:
         """Switch the browser revision only after metadata, maps, and groupings are complete."""
         with self.signal_lock, self.search_lock, self.metadata_lock, self.lock:
+            self.proteins.close()
             self.active = (project, catalog, workspace)
             self.token = project.id + "-" + stamp[:16]
             self.signal = None
@@ -207,6 +210,7 @@ class ProjectRuntime:
                 old.get("version") == self.cache_version
                 and old.get("acquisitions") == description["acquisitions"]
                 and old.get("identifications") == description["identifications"]
+                and old.get("protein_fasta") == description["protein_fasta"]
                 and old.get("configuration", {}).get("acquisitions")
                 == description["configuration"]["acquisitions"]
             )
@@ -284,6 +288,7 @@ class ProjectRuntime:
             self.registry.get(identifier)
             with self.signal_lock, self.search_lock, self.metadata_lock, self.lock:
                 if self.active is not None and self.active[0].id == identifier:
+                    self.proteins.close()
                     self.active = None
                     self.signal = None
                     self.search = None
@@ -369,7 +374,8 @@ class ProjectRuntime:
         with self.lock:
             self.operations.stop()
         self.executor.shutdown(wait=True)
-        with self.signal_lock, self.search_lock:
+        with self.signal_lock, self.search_lock, self.metadata_lock:
+            self.proteins.close()
             self.signal = None
             self.search = None
         try:

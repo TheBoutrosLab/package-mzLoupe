@@ -65,3 +65,26 @@ test("editing a grouping path clears the old collection choice", () => {
     "protein_groups"
   );
 });
+
+test("FASTA associations survive project, source, and grouping edits", () => {
+  const original = new ProjectDraft().withProteinFasta("/data/database.fasta");
+  const draft = original
+    .withName("Renamed")
+    .addAcquisitions(["/data/run.mzML"], "Sample")
+    .addIdentifications(["/data/search.idXML"], "Sample", "Search")
+    .addGrouping();
+  assert.equal(draft.toConfiguration().protein_fasta, "/data/database.fasta");
+  assert.equal(
+    ProjectDraft.fromConfiguration(draft.toConfiguration()).proteinFasta,
+    original.proteinFasta
+  );
+  assert.equal(draft.withProteinFasta("").toConfiguration().protein_fasta, undefined);
+  assert.equal(
+    draft.withAcquisition(draft.acquisitions[0].id, "fraction", "F02").proteinFasta,
+    original.proteinFasta
+  );
+  assert.equal(
+    draft.removeGrouping(draft.groupings[0].id).proteinFasta,
+    original.proteinFasta
+  );
+});

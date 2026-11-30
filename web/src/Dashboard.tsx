@@ -5,6 +5,8 @@ import { AcquisitionMap } from "./AcquisitionMap";
 import { PrecursorChromatogram } from "./PrecursorChromatogram";
 import { SpectrumInspector } from "./SpectrumInspector";
 import { PsmTable } from "./PsmTable";
+import { EvidenceWorkspace } from "./EvidenceWorkspace";
+import { ProteinCoveragePanel } from "./ProteinCoveragePanel";
 import { useExplorer } from "./useExplorer";
 import { useFragmentSelection } from "./useFragmentSelection";
 
@@ -17,6 +19,7 @@ export function Dashboard({
   visible?: boolean;
 }) {
   const [overview, setOverview] = useState(true);
+  const [proteinGrouping, setProteinGrouping] = useState("");
   const [fragmentPpm, setFragmentPpm] = useState<number | string>(20);
   const explorer = useExplorer(status, fragmentPpm, visible);
   const {
@@ -194,16 +197,28 @@ export function Dashboard({
               setCandidate={selectCandidate}
             />
           </main>
-          <PsmTable
-            key={`${state.token}:${sample}`}
-            token={state.token}
-            sample={sample}
-            source={source}
-            layer={layer}
-            acquisitions={project.acquisitions}
-            groupings={project.protein_groupings}
-            selectedId={candidate?.id}
-            onSelect={choosePsm}
+          <EvidenceWorkspace
+            psms={
+              <PsmTable
+                key={`${state.token}:${sample}`}
+                token={state.token}
+                sample={sample}
+                source={source}
+                layer={layer}
+                acquisitions={project.acquisitions}
+                groupings={project.protein_groupings}
+                selectedId={candidate?.id}
+                onSelect={choosePsm}
+                onGroupingChange={setProteinGrouping}
+              />
+            }
+            coverage={
+              <ProteinCoveragePanel
+                base={base}
+                candidate={candidate}
+                grouping={proteinGrouping}
+              />
+            }
           />
         </>
       ) : null}

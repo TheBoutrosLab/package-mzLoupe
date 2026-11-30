@@ -24,6 +24,7 @@ interface Props {
   groupings: ProteinGroupingSummary[];
   selectedId?: number;
   onSelect: (psm: Psm) => void;
+  onGroupingChange: (grouping: string) => void;
 }
 
 /** Own table queries independently of spectrum selection and linked plot state. */
@@ -35,7 +36,8 @@ export function PsmTable({
   acquisitions,
   groupings,
   selectedId,
-  onSelect
+  onSelect,
+  onGroupingChange
 }: Props) {
   const [query, setQuery] = useState(() => PsmTableQuery.initial(layer));
   const [grouping, setGrouping] = useState<string>();
@@ -63,6 +65,9 @@ export function PsmTable({
       : availableGroupings.find((row) => row.name === grouping)?.name ||
         availableGroupings[0]?.name ||
         "";
+  useEffect(() => {
+    onGroupingChange(activeGrouping);
+  }, [activeGrouping, onGroupingChange]);
   const fraction = acquisitions.find((row) => row.id === source)?.fraction;
 
   // Following a PSM into another fraction retains filters but starts at page one.
@@ -175,6 +180,7 @@ export function PsmTable({
       {(error || validation) && <Alert color="red">{validation || error}</Alert>}
       <DataTable<Psm>
         className="psm-datatable"
+        scrollAreaProps={{ type: "always" }}
         height={480}
         minHeight={180}
         highlightOnHover
