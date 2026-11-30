@@ -79,7 +79,11 @@ export class PsmColumns {
         sortable: true,
         width: 300,
         ellipsis: true,
-        render: (row) => <span title={row.native}>{row.native}</span>,
+        render: (row) => (
+          <span title={row.native}>
+            {row.native.match(/(?:^|\s)(scan=\d+)(?:\s|$)/)?.[1] || row.native}
+          </span>
+        ),
         filtering: !!filters.native.value,
         filter: (
           <PsmTextColumnFilter

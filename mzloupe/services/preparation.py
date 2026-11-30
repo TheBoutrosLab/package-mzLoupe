@@ -13,7 +13,9 @@ import pyopenms as oms
 
 from mzloupe.models import AcquisitionInput, ProjectInput
 from mzloupe.readers.mzml import MzMLReader
+from mzloupe.readers.protein_fasta import ProteinFasta
 from mzloupe.services.identifications import IdentificationImporter
+from mzloupe.services.protein_database import ProteinDatabase
 from mzloupe.services.project_cache import ProjectCache
 from mzloupe.storage.catalog import ProjectCatalog
 
@@ -41,6 +43,19 @@ class ProjectPreparer:
         )
         progress("Resolving sample identification files", 0.95)
         self.update_identifications(catalog, project, state, old)
+        if old.get("protein_fasta") != state["protein_fasta"]:
+            # Protein-local byte progress occupies the final preparation range; only
+            # runtime publication is allowed to mark the whole project ready at 100%.
+            ProteinDatabase(catalog).replace(
+                project.protein_fasta,
+                progress=lambda message, fraction: progress(message, 0.96 + 0.03 * fraction),
+            )
+        elif project.protein_fasta and previous is not None:
+            # The index is immutable and belongs to each complete revision's outputs.
+            self.link_or_copy(
+                previous / ProteinFasta.index_name,
+                self.workspace / ProteinFasta.index_name,
+            )
         return catalog
 
     def copy_catalog(self, previous: Path | None) -> ProjectCatalog:

@@ -10,6 +10,7 @@ class FileBrowser:
     extensions = {
         "mzml": (".mzml", ".mzml.gz"),
         "idxml": (".idxml",),
+        "fasta": (".fasta", ".fa", ".faa", ".fas"),
         "json": (".json",),
         "directory": (),
     }
@@ -17,7 +18,7 @@ class FileBrowser:
     def list_directory(self, path: str | None, kind: str) -> dict[str, Any]:
         """Return up to 1000 visible entries, filtering files by the requested kind."""
         if kind not in self.extensions:
-            raise ValueError("Choose mzml, idxml, json, or directory entries")
+            raise ValueError("Choose mzml, idxml, fasta, json, or directory entries")
         directory = Path(path).expanduser().resolve() if path else Path.home()
         if not directory.is_dir():
             raise ValueError(f"Directory does not exist: {directory}")
@@ -29,8 +30,7 @@ class FileBrowser:
             entries = [
                 {"name": entry.name, "path": str(entry), "directory": entry.is_dir()}
                 for entry in sorted_entries
-                if not entry.name.startswith(".")
-                and (entry.is_dir() or entry.name.lower().endswith(self.extensions[kind]))
+                if not entry.name.startswith(".") and self.accepts(entry, kind)
             ]
         except PermissionError as error:
             raise ValueError(f"Cannot read directory: {directory}") from error
@@ -40,3 +40,8 @@ class FileBrowser:
             "entries": entries[:1000],
             "truncated": len(entries) > 1000,
         }
+
+    @classmethod
+    def accepts(cls, path: Path, kind: str) -> bool:
+        """Keep directories navigable and include only the selected source-file formats."""
+        return path.is_dir() or path.name.lower().endswith(cls.extensions[kind])

@@ -46,7 +46,7 @@ interface Props {
  * A row selects one existing path; an absent row adds a batch or imports JSON.
  */
 interface Picker {
-  kind: "mzml" | "idxml" | "json";
+  kind: "mzml" | "idxml" | "fasta" | "json";
   row?: string;
 }
 
@@ -232,6 +232,10 @@ export function ProjectSetup({
       importProject(paths[0]);
       return;
     }
+    if (picker.kind === "fasta") {
+      onChange(draft.withProteinFasta(paths[0]));
+      return;
+    }
     if (picker.row) {
       onChange(
         picker.kind === "mzml"
@@ -365,6 +369,35 @@ export function ProjectSetup({
             onChange={(value) => setSample(value || "")}
           />
         </div>
+        <section className="panel protein-database-input">
+          <div className="panel-title">
+            <h2>Protein database</h2>
+          </div>
+          <Group
+            className="protein-database-field"
+            align="start"
+            wrap="nowrap"
+          >
+            <TextInput
+              label="Protein database FASTA"
+              description="Use the protein database searched by this project to display sequence coverage."
+              placeholder="Path to the database FASTA"
+              value={draft.proteinFasta}
+              onChange={(event) =>
+                onChange(draft.withProteinFasta(event.currentTarget.value))
+              }
+              error={issues.find((issue) => issue.field === "protein_fasta")?.message}
+              style={{ flex: 1 }}
+            />
+            <Button
+              variant="light"
+              mt={25}
+              onClick={() => setPicker({ kind: "fasta" })}
+            >
+              Browse
+            </Button>
+          </Group>
+        </section>
         <section className="panel">
           <div className="panel-title">
             <h2>Acquisitions</h2>
@@ -518,11 +551,11 @@ export function ProjectSetup({
       <FilePicker
         kind={picker?.kind || "mzml"}
         opened={!!picker}
-        multiple={!picker?.row && picker?.kind !== "json"}
+        multiple={!picker?.row && picker?.kind !== "json" && picker?.kind !== "fasta"}
         onClose={() => setPicker(undefined)}
         onChoose={chooseFiles}
       >
-        {picker && !picker.row && picker.kind !== "json" && (
+        {picker && !picker.row && picker.kind !== "json" && picker.kind !== "fasta" && (
           <Group
             align="start"
             mb="md"

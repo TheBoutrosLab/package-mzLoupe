@@ -12,6 +12,7 @@ from urllib.parse import unquote
 import pyopenms as oms
 
 from mzloupe.models import AcquisitionInput, ProjectInput
+from mzloupe.services.psm_proteins import PsmProteinIndex
 from mzloupe.readers.idxml import IdentificationRecord, IdXMLReader
 from mzloupe.storage.catalog import ProjectCatalog
 
@@ -210,7 +211,21 @@ class IdentificationImporter:
                     "source_path": str(path),
                     "protein_accessions": json.dumps(record["protein_accessions"]),
                 }
-                connection.execute(self.insert_psm_sql, row)
+                inserted = connection.execute(self.insert_psm_sql, row)
+                connection.executemany(
+                    "INSERT INTO peptide_evidence (psm_id,accession,lookup_accession,start,stop) "
+                    "VALUES (?,?,?,?,?)",
+                    [
+                        (
+                            inserted.lastrowid,
+                            evidence["accession"],
+                            PsmProteinIndex.compact(evidence["accession"]),
+                            evidence["start"],
+                            evidence["stop"],
+                        )
+                        for evidence in record["protein_evidence"]
+                    ],
+                )
 
     @staticmethod
     def register_layers(

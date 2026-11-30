@@ -108,6 +108,9 @@ class ProjectCache:
             "acquisitions": acquisitions,
             "identifications": identifications,
             "groupings": [ProjectCache.signature(item.path) for item in project.protein_groupings],
+            "protein_fasta": (
+                ProjectCache.signature(project.protein_fasta) if project.protein_fasta else None
+            ),
         }
 
     @staticmethod
@@ -138,10 +141,10 @@ class ProjectCache:
                 return None
             self.validate_path(workspace / "prepared.json")
             description = self.description(workspace)
-            if not all(
-                self.validate_path(workspace / (identifier + ".npz")).is_file()
-                for identifier in description.get("acquisitions", {})
-            ):
+            artifacts = [identifier + ".npz" for identifier in description.get("acquisitions", {})]
+            if description.get("protein_fasta"):
+                artifacts.append("proteins.fai")
+            if not all(self.validate_path(workspace / name).is_file() for name in artifacts):
                 return None
             return workspace
         except (OSError, ValueError, KeyError, TypeError):
@@ -179,6 +182,8 @@ class ProjectCache:
         prepared.replace(self.validate_path(workspace / "prepared.json"))
         pending = self.validate_path(self.root / "current.pending")
         outputs = ["catalog.sqlite", "prepared.json"]
+        if description.get("protein_fasta"):
+            outputs.append("proteins.fai")
         outputs.extend(self.validate_path(path).name for path in workspace.glob("*.npz"))
         outputs.extend(self.validate_path(path).name for path in workspace.glob("*.mzML"))
         pending.write_text(json.dumps({"workspace": workspace.name, "outputs": outputs}))

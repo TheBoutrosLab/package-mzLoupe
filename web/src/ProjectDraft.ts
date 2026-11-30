@@ -39,7 +39,8 @@ export class ProjectDraft {
     public readonly acquisitions: AcquisitionInput[] = [],
     public readonly identifications: IdentificationRow[] = [],
     public readonly groupings: ProteinGroupingRow[] = [],
-    public readonly id: string = crypto.randomUUID()
+    public readonly id: string = crypto.randomUUID(),
+    public readonly proteinFasta = ""
   ) {}
 
   /** Convert sample-level identification and grouping inputs into editable rows. */
@@ -63,7 +64,8 @@ export class ProjectDraft {
         ...row,
         id: crypto.randomUUID()
       })),
-      configuration.id || crypto.randomUUID()
+      configuration.id || crypto.randomUUID(),
+      configuration.protein_fasta || ""
     );
   }
 
@@ -88,7 +90,20 @@ export class ProjectDraft {
       this.acquisitions,
       this.identifications,
       this.groupings,
-      this.id
+      this.id,
+      this.proteinFasta
+    );
+  }
+
+  /** Associate the project's protein search database without changing its source rows. */
+  withProteinFasta(path: string): ProjectDraft {
+    return new ProjectDraft(
+      this.name,
+      this.acquisitions,
+      this.identifications,
+      this.groupings,
+      this.id,
+      path
     );
   }
 
@@ -111,7 +126,8 @@ export class ProjectDraft {
       rows,
       this.identifications,
       this.groupings,
-      this.id
+      this.id,
+      this.proteinFasta
     );
   }
 
@@ -129,7 +145,14 @@ export class ProjectDraft {
           }
         : row
     );
-    return new ProjectDraft(this.name, this.acquisitions, rows, this.groupings, this.id);
+    return new ProjectDraft(
+      this.name,
+      this.acquisitions,
+      rows,
+      this.groupings,
+      this.id,
+      this.proteinFasta
+    );
   }
 
   /**
@@ -163,7 +186,8 @@ export class ProjectDraft {
       rows,
       this.identifications,
       this.groupings,
-      this.id
+      this.id,
+      this.proteinFasta
     );
   }
 
@@ -180,7 +204,8 @@ export class ProjectDraft {
       this.acquisitions,
       [...this.identifications, ...rows],
       this.groupings,
-      this.id
+      this.id,
+      this.proteinFasta
     );
   }
 
@@ -191,7 +216,8 @@ export class ProjectDraft {
       this.acquisitions.filter((row) => row.id !== id),
       this.identifications,
       this.groupings,
-      this.id
+      this.id,
+      this.proteinFasta
     );
   }
 
@@ -202,7 +228,8 @@ export class ProjectDraft {
       this.acquisitions,
       this.identifications.filter((row) => row.id !== id),
       this.groupings,
-      this.id
+      this.id,
+      this.proteinFasta
     );
   }
 
@@ -225,7 +252,8 @@ export class ProjectDraft {
           layers: []
         }
       ],
-      this.id
+      this.id,
+      this.proteinFasta
     );
   }
 
@@ -245,7 +273,8 @@ export class ProjectDraft {
       this.acquisitions,
       this.identifications,
       rows,
-      this.id
+      this.id,
+      this.proteinFasta
     );
   }
 
@@ -256,7 +285,8 @@ export class ProjectDraft {
       this.acquisitions,
       this.identifications,
       this.groupings.filter((row) => row.id !== id),
-      this.id
+      this.id,
+      this.proteinFasta
     );
   }
 
@@ -421,6 +451,7 @@ export class ProjectDraft {
       .filter((row) => row.identifications.length > 0);
     return {
       id: this.id,
+      ...(this.proteinFasta.trim() ? { protein_fasta: this.proteinFasta.trim() } : {}),
       name: this.name.trim(),
       protein_groupings: this.groupings.map(({ id, ...row }) => ({
         ...row,

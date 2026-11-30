@@ -6,6 +6,7 @@
 - [Project setup](#project-setup-in-the-dashboard)
 - [Project JSON and input files](#your-data)
 - [Protein grouping](#protein-grouping)
+- [Protein sequence coverage](#protein-sequence-coverage)
 - [Plots and linked selections](#interactions)
 - [PSM filtering and sorting](#psm-table-filters-and-sorting)
 - [Precursor m/z](#precursor-mz)
@@ -320,4 +321,79 @@ An empty RT interval reports that no eligible scans are available.
 The catalog stores acquisition mode and absolute lower/upper isolation bounds,
 calculated from the mzML precursor center and offsets. Unknown bounds remain NULL.
 Peak arrays stay in mzML, and fragment targets are calculated on demand. Cache format
-7 rebuilds older derived catalogs on opening; saved project definitions are retained.
+9 rebuilds older derived catalogs on opening; saved project definitions are retained.
+
+## Protein sequence coverage
+
+In **Project setup → Protein database**, enter or browse to the protein database
+FASTA used for the search. The optional project JSON field is `"protein_fasta"`;
+relative paths resolve against the manifest's directory. Saving and opening a
+project builds a FASTA index in its cache. Raw exploration remains available
+without a FASTA; the coverage panel explains how to add one.
+
+The lower workspace pairs the PSM table with **Protein sequence coverage**.
+Drag their divider, or focus it and use the left/right arrow keys, to adjust their
+widths. The PSM table keeps its own horizontal scrollbar and all columns. Full
+native scan IDs remain available on hover and for filtering, while acquisition
+scan numbers have a compact display. Narrow screens stack the panels vertically.
+
+Selecting a PSM loads its reported protein mappings and the preferred protein's
+coverage together in one request. Selecting another mapped protein fetches its
+coverage separately; returning to the preferred protein reuses the initial response.
+Up to four proteins appear as tabs; larger sets use a searchable selector. The active
+grouping view determines which mapped protein is a representative, marked with a star.
+A mapped
+representative is preferred; otherwise the panel displays a mapped member and names
+the group representative. Other members of a protein group are not automatically
+classified as mappings for the selected peptide.
+
+Coverage uses all reported candidates from the selected PSM's sample and
+identification layer, across all sample fractions. It is independent of table
+pagination, column filters, and the active fraction. No additional score threshold
+is applied; choose an appropriate validated layer when that is the desired evidence.
+Overlapping peptide intervals count each residue once. Green marks coverage and
+orange marks the selected PSM's peptide positions. Coordinates are one-based and
+inclusive; sequence rows wrap as the panel width changes, in groups of ten.
+
+The **Full protein** SVG overview shows covered regions in teal and the selected
+PSM's peptide in orange. Click the ruler or a region to locate a residue in the
+sequence. The focused ruler supports left/right arrow keys, Shift for ten residues,
+and Home/End. Navigation scrolls only the protein panel and preserves the PSM
+selection. **Show peptide** returns to its first mapped position. The coverage
+percentage is prominent beside the protein identity; **Evidence notes** expands
+ambiguity and mapping details without crowding the sequence.
+
+Reported idXML peptide positions are preserved and checked against the FASTA.
+Missing or inconsistent positions use exact matching of the unmodified peptide
+sequence. All possible repeat placements remain visible and receive dashed marks.
+The panel reports both mapped coverage and unambiguous coverage when placements
+are ambiguous. It also reports inconsistent coordinates and peptides that cannot
+be found. Missing FASTA identifiers and ambiguous compact accessions are explicit
+states, rather than arbitrary sequence choices. Exact FASTA identifiers take
+precedence; unambiguous UniProt compact accessions are supported without stripping
+decoy or contaminant prefixes.
+
+Protein sequences stay in the original FASTA. Preparation creates a pyfaidx
+`proteins.fai` index inside the project cache revision; SQLite stores only protein
+identifiers, descriptions, lengths, accession aliases, and peptide evidence positions.
+Preparation validates one protein at a time. Requests fetch only the selected protein
+and reuse an open reader until the project revision is replaced or closed; they do
+not read mzML. Keep the original FASTA available. A changed or missing FASTA or index
+stops sequence retrieval and asks you to reopen the project for preparation.
+Unchanged indexes are reused when other project inputs change. A changed FASTA
+refreshes its index and metadata while reusing acquisitions and identifications.
+FASTA identifiers must be unique and sequence lines must use consistent wrapping
+within each entry (the last line may be shorter). Plain, uncompressed FASTA is supported.
+
+Large protein databases need more preparation time and cache space. Multi-gigabyte
+FASTA files with millions of entries require a full index-building scan followed by
+protein validation and metadata insertion. Progress reports each phase's processed
+bytes and entry counts every 5,000 entries or 8 MiB; the final commit has its own
+status message. The index's offset records also use memory proportional to the number
+of proteins, even though sequence bodies are read one at a time. Allow sufficient
+RAM and cache disk space for large TrEMBL or metaproteomics databases. Unchanged
+FASTA indexes and metadata are reused on subsequent project preparation.
+
+Cache format 9 rebuilds existing derived catalogs once for the new evidence tables
+and metadata-only protein storage.
+Original input files and saved project definitions are retained.

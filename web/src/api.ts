@@ -222,6 +222,7 @@ export interface AcquisitionInput {
 
 /** The manifest shared by JSON import/export and the interactive project editor. */
 export interface ProjectConfiguration {
+  protein_fasta?: string | null;
   id?: string;
   protein_groupings?: ProteinGroupingInput[];
   name: string;
@@ -323,4 +324,58 @@ export interface PreparationPlan {
   added: number;
   changed: number;
   reused: number;
+}
+
+/** Protein choices are peptide mappings, not the complete membership of an inference group. */
+export interface ProteinChoices {
+  psm_id: number;
+  sample: string;
+  layer: string;
+  peptide: string;
+  has_database: boolean;
+  representatives: string[];
+  preferred_accession: string | null;
+  coverage: ProteinCoverageData | null;
+  coverage_error: string;
+  proteins: {
+    accession: string;
+    identifier: string | null;
+    description: string;
+    length: number | null;
+    status: "ready" | "missing" | "ambiguous";
+    representative: boolean;
+    candidates: string[];
+  }[];
+}
+
+/** Coordinates are one-based and inclusive, ready for numbered protein sequence rows. */
+export interface ProteinCoverageData {
+  psm_id: number;
+  accession: string;
+  identifier: string;
+  description: string;
+  sequence: string;
+  sample: string;
+  layer: string;
+  peptide: string;
+  fractions: number;
+  length: number;
+  covered_residues: number;
+  coverage_percent: number;
+  unambiguous_percent: number;
+  intervals: {
+    start: number;
+    stop: number;
+    peptide: string;
+    selected: boolean;
+    ambiguous: boolean;
+    origin: "idXML" | "sequence";
+    psms: number;
+  }[];
+  warnings: {
+    unmatched: number;
+    ambiguous: number;
+    invalid_reported: number;
+    inferred: number;
+  };
 }

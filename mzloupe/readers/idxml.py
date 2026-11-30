@@ -10,6 +10,14 @@ from typing import Protocol, TypedDict, cast
 import pyopenms as oms
 
 
+class PeptideMapping(TypedDict):
+    """Retain one protein evidence position; end-exclusive coordinates may be unknown."""
+
+    accession: str
+    start: int | None
+    stop: int | None
+
+
 class IdentificationRecord(TypedDict):
     """Describe one candidate and the provenance needed to resolve its source.
 
@@ -31,6 +39,7 @@ class IdentificationRecord(TypedDict):
     id_merge_index: str
     spectra_data: list[str]
     protein_accessions: list[str]
+    protein_evidence: list[PeptideMapping]
 
 
 class IdXMLLoader(Protocol):
@@ -142,6 +151,15 @@ class IdXMLReader:
                     key="id_merge_index",
                 ),
                 "spectra_data": list(source_paths),
+                "protein_evidence": [
+                    {
+                        "accession": evidence.getProteinAccession(),
+                        "start": evidence.getStart() if evidence.getStart() >= 0 else None,
+                        "stop": evidence.getEnd() + 1 if evidence.getEnd() >= 0 else None,
+                    }
+                    for evidence in hit.getPeptideEvidences()
+                    if evidence.getProteinAccession()
+                ],
                 # Several peptide evidences may refer to different positions in
                 # the same protein. Keep each accession once, without rewriting it.
                 "protein_accessions": sorted(

@@ -61,6 +61,12 @@ class InspectionRoutes:
             self.fragment_xic,
             methods=["POST"],
         )
+        self.router.add_api_route(
+            "/projects/{token}/psms/{psm_id}/proteins", self.proteins, methods=["GET"]
+        )
+        self.router.add_api_route(
+            "/projects/{token}/psms/{psm_id}/coverage", self.coverage, methods=["GET"]
+        )
         app.include_router(self.router)
 
     def project(self, token: str, layer: str | None = None) -> dict[str, Any]:
@@ -148,3 +154,15 @@ class InspectionRoutes:
         with self.runtime.signal_lock:
             peaks = self.runtime.signal_service(token).spectrum(psm["source"], scan["ordinal"])
         return FragmentAnnotator().annotate(peaks, psm["sequence"], ppm)
+
+    def proteins(self, token: str, psm_id: int, grouping: str = "") -> dict[str, Any]:
+        """Return peptide protein choices together with the preferred protein's coverage."""
+        with self.runtime.metadata_lock:
+            _, catalog, workspace = self.runtime.snapshot(token)
+            return self.runtime.proteins.service(catalog, workspace).choices(psm_id, grouping)
+
+    def coverage(self, token: str, psm_id: int, accession: str) -> dict[str, Any]:
+        """Read sequence coverage from compact metadata without raw spectrum access."""
+        with self.runtime.metadata_lock:
+            _, catalog, workspace = self.runtime.snapshot(token)
+            return self.runtime.proteins.service(catalog, workspace).coverage(psm_id, accession)

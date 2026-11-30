@@ -3,7 +3,7 @@
 import json
 import sqlite3
 from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from importlib.resources import files
 from pathlib import Path
 from typing import Any, Protocol
@@ -32,13 +32,11 @@ class ProjectCatalog:
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
         """Yield a row-aware connection, commit on success, and always close it."""
-        connection = sqlite3.connect(self.path)
-        connection.row_factory = sqlite3.Row
-        try:
+        with closing(sqlite3.connect(self.path)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys=ON")
             with connection:
                 yield connection
-        finally:
-            connection.close()
 
     def create(self) -> None:
         """Create the tables and indexes defined by the packaged SQL schema."""

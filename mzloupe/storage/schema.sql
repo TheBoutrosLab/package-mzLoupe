@@ -55,3 +55,26 @@ CREATE TABLE layers (
     name TEXT,
     PRIMARY KEY (source, name)
 );
+
+-- Sequence bodies remain in the original FASTA; only lookup metadata is stored here.
+CREATE TABLE proteins (
+    accession TEXT PRIMARY KEY,
+    description TEXT NOT NULL,
+    length INTEGER NOT NULL CHECK (length > 0)
+);
+CREATE TABLE protein_aliases (
+    alias TEXT NOT NULL,
+    accession TEXT NOT NULL REFERENCES proteins(accession) ON DELETE CASCADE,
+    PRIMARY KEY (alias, accession)
+);
+-- Positions are zero-based, end-exclusive. Unknown positions remain NULL.
+CREATE TABLE peptide_evidence (
+    psm_id INTEGER NOT NULL REFERENCES psms(id) ON DELETE CASCADE,
+    accession TEXT NOT NULL,
+    lookup_accession TEXT NOT NULL,
+    start INTEGER,
+    stop INTEGER
+);
+CREATE INDEX evidence_protein ON peptide_evidence (lookup_accession, psm_id);
+CREATE INDEX evidence_psm ON peptide_evidence (psm_id);
+CREATE INDEX psm_coverage_scope ON psms (sample, layer, id);
