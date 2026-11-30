@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.1.1] - 2026-11-30
+
 ## [0.1.0]
 
 Initial release.
@@ -91,3 +95,7 @@ Initial release.
 - BSD-3-Clause licensing with the Sanford Burnham Prebys Medical Discovery
   Institute ("Boutros Lab") copyright notice and build-generated third-party
   notices included in the dashboard and Python distributions.
+
+[0.1.0]: https://github.com/TheBoutrosLab/package-mzLoupe/releases/tag/v0.1.0
+[0.1.1]: https://github.com/TheBoutrosLab/package-mzLoupe/compare/v0.1.0...v0.1.1
+[unreleased]: https://github.com/TheBoutrosLab/package-mzLoupe/compare/v0.1.1...HEAD
