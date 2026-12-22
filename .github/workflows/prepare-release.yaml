@@ -40,13 +40,34 @@ jobs:
       CHANGELOG_TIMEZONE: America/Los_Angeles
 
     steps:
+      # Read access to the release tools only
+      - name: Create GitHub App token for release tools
+        id: tools-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BL_RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BL_RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: tool-create-release
+          permission-contents: read
+
+      # Write access to this repository only
+      - name: Create GitHub App token for pull request
+        id: pr-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BL_RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BL_RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Checkout release tools
         uses: actions/checkout@v7
         with:
           repository: TheBoutrosLab/tool-create-release
           ref: v1
           path: release-tools
-          token: ${{ secrets.BL_SBP_REPO_READ_TOKEN_YP }}
+          token: ${{ steps.tools-token.outputs.token }}
 
       - name: Checkout mzLoupe
         uses: actions/checkout@v7
@@ -88,7 +109,7 @@ jobs:
       - name: Create release pull request
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ secrets.BL_SBP_REPO_READ_TOKEN_YP }}
+          token: ${{ steps.pr-token.outputs.token }}
           path: caller
           add-paths: |
             CHANGELOG.md

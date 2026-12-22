@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Authenticate release preparation workflow with a GitHub App instead of a personal access token
+
 ## [0.2.0] - 2026-11-30
 
 ## [0.1.0]
